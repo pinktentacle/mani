@@ -52,7 +52,8 @@ Engine_Mani : CroneEngine {
 			// the arm's knock on the clapper
 			var knock = BPF.ar(WhiteNoise.ar(1), 1700, 1.2) * Decay2.ar(t, 0.0004, 0.012) * amp * 0.6;
 			var sig = ((a + b) * 0.5) + knock;
-			DetectSilence.kr(Amplitude.kr(sig, 0.01, 0.3) + Trig1.kr(trig, 0.2), 0.00003, 0.4, doneAction: 1);
+			// (Amplitude.kr on an audio input runs its times 64 times too fast)
+			DetectSilence.kr(A2K.kr(Amplitude.ar(sig, 0.01, 0.3)) + Trig1.kr(trig, 0.2), 0.00003, 0.4, doneAction: 1);
 			Out.ar(\out.kr(0), Pan2.ar(sig, pan));
 		}).add;
 
@@ -123,7 +124,7 @@ Engine_Mani : CroneEngine {
 			var src = lip * sub;
 			var tube = Mix(BPF.ar(src, f * [2, 4, 7, 11], [0.12, 0.1, 0.08, 0.08], [1.4, 1, 0.6, 0.3])) + (LPF.ar(src, f * 3) * 0.7);
 			var sig = LPF.ar(tube, 1600) * env * amp;
-			DetectSilence.kr(Amplitude.kr(sig, 0.05, 0.5) + Trig1.kr(gate, 0.5), 0.0001, 1.0, doneAction: 1);
+			DetectSilence.kr(A2K.kr(Amplitude.ar(sig, 0.05, 0.5)) + Trig1.kr(gate, 0.5), 0.0001, 1.0, doneAction: 1);
 			Out.ar(\out.kr(0), Pan2.ar(sig, \pan.kr(0.6)));
 		}).add;
 
