@@ -20,6 +20,16 @@ engine.name = "Mani"
 
 local L = include("lib/layout")
 local Hill = include("lib/hill")
+local Splash = include("lib/splash")
+local splash_t0 = nil      -- the opening plays until splash_t0 + Splash.DUR, or a key
+
+local function splashing()
+  return splash_t0 ~= nil and util.time() < splash_t0 + Splash.DUR
+end
+local function skip_splash()
+  if splashing() then splash_t0 = nil; return true end
+  return false
+end
 
 local g = grid.connect()
 local m_in, m_out
@@ -652,6 +662,11 @@ local function draw_dials(now)
 end
 
 function redraw()
+  if splashing() then
+    Splash.draw(util.time() - splash_t0)
+    screen.update()
+    return
+  end
   screen.clear()
   screen.aa(0)
   screen.font_face(1)
@@ -687,6 +702,11 @@ end
 local function grid_redraw()
   if not g or not g.device then return end
   g:all(0)
+  if splashing() then
+    Splash.grid(g, util.time() - splash_t0)
+    g:refresh()
+    return
+  end
   local now = util.time()
   local cols = g.cols or 16
   for i, w in ipairs(wheels) do
@@ -709,6 +729,7 @@ local function grid_redraw()
 end
 
 local function grid_key(x, y, z)
+  if z == 1 and skip_splash() then return end
   local w = wheels[y]
   if not w then return end
   local cols = g.cols or 16
@@ -753,6 +774,7 @@ local function turn(i, d)
 end
 
 function enc(n, d)
+  if skip_splash() then return end
   if k1 then
     if n == 1 then
       page = util.clamp(page + d, 1, #PAGES)
@@ -778,6 +800,7 @@ function enc(n, d)
 end
 
 function key(n, z)
+  if z == 1 and n > 1 and skip_splash() then return end
   if n == 1 then
     k1 = z == 1
     return
@@ -861,6 +884,7 @@ local function add_params()
 end
 
 function init()
+  splash_t0 = util.time()
   for i, o in ipairs(L.wheels) do wheels[i] = Hill.wheel(o.size) end
   for _ = 1, 40 do
     stars[#stars + 1] = { x = math.random(0, 127), y = math.random(0, 24), v = 2 + math.random() * 7,
@@ -885,12 +909,13 @@ function init()
   clock.run(physics)
   clock.run(function()
     while true do
-      clock.sleep(1 / 15)
+      -- smooth for the splash, then at the usual pace
+      clock.sleep(splashing() and (1 / 30) or (1 / 15))
       redraw()
       grid_redraw()
     end
   end)
-  say("K2: a pilgrim", 3)
+  say("K2: a pilgrim", Splash.DUR + 3)
 end
 
 function cleanup()
