@@ -76,9 +76,10 @@ long tube, rough and very low, played in a pair that breathe in turn so the
 sound never stops, one leaping up to its upper note near the end. The
 valley echoes it all back.
 
-**Grid** (optional): a row for each wall wheel, its arm going round across
-the row. Press along the row to push the wheel (further right, harder),
-hold the last key to keep your hand on it.
+**Grid** (optional; 64, 128 or 256): a row for each wall wheel, its arm
+going round across the row (two rows on a 256: the arm goes along the first
+and comes back by the second). Press along the row to push the wheel
+(further right, harder), hold the last key to keep your hand on it.
 
 **MIDI**: a note pushes a wheel (the note's place in the octave chooses
 which, how hard it is played how hard the push); the mod wheel (CC 1) is

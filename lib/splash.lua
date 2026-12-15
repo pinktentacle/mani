@@ -172,20 +172,32 @@ function S.draw(t)
   end
 end
 
--- the grid: a row a wheel, as in the script; each was pushed once and
--- slows at its own pace, its bell (the last key) lit once a turn
-function S.grid(g, t)
+-- where a wheel's arm is on the grid, u (0..1) round from its bell: along
+-- its row up to the last key but one, or along the first of its two rows and
+-- back by the second
+function S.grid_arm(u, cols, h)
+  local n = (cols - 1) * h
+  local p = math.floor(u * n) % n
+  if p < cols - 1 then return p + 1, 1 end
+  return n - p, 2
+end
+
+-- the grid: a row (or two) a wheel, as in the script; each was pushed once
+-- and slows at its own pace, its bell (the last key) lit once a turn
+function S.grid(g, t, cols, rows)
   local fade = util.clamp(S.DUR - t, 0, 1)
+  local h = math.max(1, rows // 8)
   for y = 1, 8 do
     local T = 1.6 + hash(y, 1) * 1.3
     local turns = 1.2 + hash(y, 2) * 1.6
     local u = math.min(1, t / T)
     local th = turns * (1 - (1 - u) ^ 2)
     local om = 2 * turns / T * (1 - u)
-    g:led(1 + math.floor((th % 1) * 15), y, lv((2 + 4 * math.min(1, om / 1.5)) * fade))
+    local x, row = S.grid_arm(th % 1, cols, h)
+    g:led(x, (y - 1) * h + row, lv((2 + 4 * math.min(1, om / 1.5)) * fade))
     local n = math.floor(th)
     if n >= 1 and t - T * (1 - math.sqrt(1 - n / turns)) < 0.15 then
-      g:led(16, y, lv(6 * fade))
+      for r = (y - 1) * h + 1, y * h do g:led(cols, r, lv(6 * fade)) end
     end
   end
 end

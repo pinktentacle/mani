@@ -32,6 +32,11 @@ local function skip_splash()
 end
 
 local g = grid.connect()
+-- the grid's keys across and down: 8 x 8, 16 x 8 or 16 x 16
+local function grid_size()
+  local c, r = g.cols or 0, g.rows or 0
+  return c > 0 and math.min(c, 16) or 16, r > 0 and math.min(r, 16) or 8
+end
 local m_in, m_out
 
 local TAU = 2 * math.pi
@@ -697,47 +702,50 @@ end
 
 -- ------------------------------------------------------------------------
 -- the grid: a row a wheel, its arm going round across the row; press along
--- it to push (further right, harder), hold the last key to keep it still
+-- it to push (further right, harder), hold the last key to keep it still.
+-- Sixteen rows: two a wheel, the arm goes along one and comes back by the other
 
 local function grid_redraw()
   if not g or not g.device then return end
   g:all(0)
   if splashing() then
-    Splash.grid(g, util.time() - splash_t0)
+    local cols, rows = grid_size()
+    Splash.grid(g, util.time() - splash_t0, cols, rows)
     g:refresh()
     return
   end
   local now = util.time()
-  local cols = g.cols or 16
+  local cols, rows = grid_size()
+  local h = math.max(1, rows // #wheels)
   for i, w in ipairs(wheels) do
-    if i > (g.rows or 8) then break end
+    local y0 = (i - 1) * h
     if i == sel then
-      for x = 1, cols - 1 do g:led(x, i, 1) end
+      for x = 1, cols - 1 do
+        for y = y0 + 1, y0 + h do g:led(x, y, 1) end
+      end
     end
     if w.omega > 0.05 then
-      local c = 1 + math.floor((w.theta % TAU) / TAU * (cols - 1)) % (cols - 1)
-      g:led(c, i, 4 + math.floor(11 * math.min(1, w.omega / 8)))
+      local x, y = Splash.grid_arm((w.theta % TAU) / TAU, cols, h)
+      g:led(x, y0 + y, 4 + math.floor(11 * math.min(1, w.omega / 8)))
     end
     local v = bell_vis[i]
-    if v and now >= v.t and now - v.t < 0.15 then
-      g:led(cols, i, 15)
-    else
-      g:led(cols, i, w.brake and 8 or 2)
-    end
+    local rung = v and now >= v.t and now - v.t < 0.15
+    for y = y0 + 1, y0 + h do g:led(cols, y, rung and 15 or (w.brake and 8 or 2)) end
   end
   g:refresh()
 end
 
 local function grid_key(x, y, z)
   if z == 1 and skip_splash() then return end
-  local w = wheels[y]
+  local cols, rows = grid_size()
+  local i = (y - 1) // math.max(1, rows // #wheels) + 1
+  local w = wheels[i]
   if not w then return end
-  local cols = g.cols or 16
   if x == cols then
     w.brake = z == 1
   elseif z == 1 then
-    sel, sel_t = y, util.time()
-    push(y, 1.4 * x / (cols - 1))
+    sel, sel_t = i, util.time()
+    push(i, 1.4 * x / (cols - 1))
   end
   grid_dirty = true
 end
