@@ -625,12 +625,14 @@ local function wind_word(v)
 end
 
 local function draw_dials(now)
+  local weather = hour_word(hour) .. ", " .. wind_word(params:get("wind"))
+  local room = 120 - screen.text_extents(weather)
   screen.level(15)
   screen.move(2, 7)
-  screen.text("the wheels")
+  if room > 45 then screen.text("the wheels") elseif room > 27 then screen.text("wheels") end
   screen.level(5)
   screen.move(126, 7)
-  screen.text_right(hour_word(hour) .. ", " .. wind_word(params:get("wind")))
+  screen.text_right(weather)
   local list = {}
   for i, w in ipairs(wheels) do list[i] = { w = w, pegs = w.pegs, name = tostring(i) } end
   list[WATER] = { w = water, pegs = 1, name = "water" }
