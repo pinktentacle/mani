@@ -1,5 +1,7 @@
 # mani
 
+![the opening](screenshots/opening.png)
+
 Prayer wheels on a Himalayan hillside. Eight wheels stand in the niches of
 a mani wall, and above each one hangs a bell that the wheel's arm strikes
 once a turn. Spin a wheel and it rings, quickly at first, then slower and
@@ -11,10 +13,6 @@ ringing as steadily as the water runs; on the hill, the wind turns another
 and makes the prayer flags stream and snap. At dawn and at dusk the long
 horns sound from the monastery on the ridge. The day goes by, and the
 hillside plays on its own; you can leave it on.
-
-![the hillside by day, a pilgrim at the wheels](screenshots/hillside.png)
-![at night: the moon, the butter lamps in the monastery's windows](screenshots/night.png)
-![the wheels page: each wheel's arm going round, its turns a minute](screenshots/wheels.png)
 
 ## Install
 
@@ -38,9 +36,26 @@ hillside plays on its own; you can leave it on.
 | K1 + K2 | call the horns from the monastery |
 | K1 + K3 | stop every wheel |
 
+**The hillside page** is the first one. You see the wall of eight wheels
+with a pilgrim walking along it, the hut over the stream, the flags and the
+monastery on the ridge.
+
+![the hillside by day, a pilgrim at the wheels](screenshots/hillside.png)
+
+The hour (K1 + E3) shows in the sky: the sun by day, then at night the moon
+and stars, and the butter lamps lit in the monastery's windows.
+
+![at night: the moon, the butter lamps in the monastery's windows](screenshots/night.png)
+
 **The wheels page** shows each wheel as a dial, its arms going round and
 its bell lighting up as it is struck, with its turns a minute: the wall's
-eight, the water wheel and the wind wheel.
+eight, the water wheel and the wind wheel. On the screen, the small square
+on top of each dial is its bell, and it flashes when the bell is struck.
+The brighter circle is the wheel you have chosen with E1. The number under a
+dial is its turns a minute, or a dash when it has stopped. The water and
+wind wheels carry their names. The hour and the wind show at the top right.
+
+![the wheels page: each wheel's arm going round, its turns a minute](screenshots/wheels.png)
 
 ## How it plays
 
